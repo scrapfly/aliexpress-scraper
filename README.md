@@ -9,7 +9,7 @@
 
 Pass the listing URL to `scrape_product` for product details and variants. Use the product ID with `scrape_product_reviews` to collect reviews separately.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-aliexpress) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/aliexpress-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-aliexpress) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/aliexpress-scraper.md)
 
 ## Choose a function
 
@@ -34,6 +34,203 @@ poetry run python run.py scrape_product '{"url": "URL"}'
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_product`
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "info": {
+      "type": "object",
+      "properties": {
+        "name": {"type": ["string", "null"]},
+        "productId": {"type": "integer"},
+        "link": {"type": "string"},
+        "media": {"type": "array", "items": {"type": "string"}},
+        "rate": {"type": ["integer", "null"]},
+        "reviews": {"type": ["integer", "null"]},
+        "soldCount": {"type": "integer"},
+        "availableCount": {"type": ["integer", "null"]}
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "properties": {
+        "priceCurrency": {"type": "string"},
+        "price": {"type": ["number", "null"]},
+        "originalPrice": {"type": "number"},
+        "discount": {"type": "string"}
+      }
+    },
+    "specifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": ["string", "null"]},
+          "value": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "faqs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {"type": ["string", "null"]},
+          "answer": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "delivery": {"type": ["string", "null"]}
+  }
+}
+```
+
+<details>
+<summary><code>find_aliexpress_products</code> · productId, productDetailUrl, title, image</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "productId": {"type": "string"},
+      "productDetailUrl": {"type": "string"},
+      "title": {
+        "type": "object",
+        "properties": {"displayTitle": {"type": "string"}}
+      },
+      "image": {
+        "type": "object",
+        "properties": {
+          "imgUrl": {"type": "string"},
+          "imgWidth": {"type": "integer"},
+          "imgHeight": {"type": "integer"},
+          "imgType": {"type": "string"}
+        }
+      },
+      "prices": {
+        "type": "object",
+        "properties": {
+          "skuId": {"type": "string"},
+          "pricesStyle": {"type": "string"},
+          "builderType": {"type": "string"},
+          "currencySymbol": {"type": "string"},
+          "prefix": {"type": "string"},
+          "originalPrice": {"type": "object"},
+          "salePrice": {"type": "object"},
+          "taxRate": {"type": "string"}
+        }
+      },
+      "trade": {
+        "type": "object",
+        "properties": {"tradeDesc": {"type": "string"}}
+      },
+      "evaluation": {
+        "type": "object",
+        "properties": {"starRating": {"type": "number"}}
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_product_reviews</code> · reviews, evaluation_stats</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "buyerFeedback": {"type": "string"},
+          "buyerName": {"type": "string"},
+          "buyerTranslationFeedback": {"type": "string"},
+          "evalDate": {"type": "string"},
+          "evaluationId": {"type": "integer"},
+          "logistics": {"type": "string"}
+        }
+      }
+    },
+    "evaluation_stats": {
+      "type": "object",
+      "properties": {
+        "evarageStar": {"type": "number"},
+        "evarageStarRage": {"type": "number"},
+        "fiveStarNum": {"type": "number"}
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_search</code> · productId, productDetailUrl, title, image</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "productId": {"type": "string"},
+      "productDetailUrl": {"type": "string"},
+      "title": {
+        "type": "object",
+        "properties": {"displayTitle": {"type": "string"}}
+      },
+      "image": {
+        "type": "object",
+        "properties": {
+          "imgUrl": {"type": "string"},
+          "imgWidth": {"type": "integer"},
+          "imgHeight": {"type": "integer"},
+          "imgType": {"type": "string"}
+        }
+      },
+      "prices": {
+        "type": "object",
+        "properties": {
+          "skuId": {"type": "string"},
+          "pricesStyle": {"type": "string"},
+          "builderType": {"type": "string"},
+          "currencySymbol": {"type": "string"},
+          "prefix": {"type": "string"},
+          "originalPrice": {"type": "object"},
+          "salePrice": {"type": "object"},
+          "taxRate": {"type": "string"},
+          "singleDiscountPrice": {"type": "object"}
+        }
+      },
+      "trade": {
+        "type": "object",
+        "properties": {"tradeDesc": {"type": "string"}}
+      },
+      "evaluation": {
+        "type": "object",
+        "properties": {"starRating": {"type": "number"}}
+      }
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
